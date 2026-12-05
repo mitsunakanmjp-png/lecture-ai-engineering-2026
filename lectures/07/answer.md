@@ -6,31 +6,99 @@
 
 - STEP 3 の plan の最後の行：
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
+  # aws_lambda_permission.api_gateway will be created
+  + resource "aws_lambda_permission" "api_gateway" {
+      + action              = "lambda:InvokeFunction"
+      + function_name       = "simplechat-chat"
+      + id                  = (known after apply)
+      + principal           = "apigateway.amazonaws.com"
+      + region              = "us-east-1"
+      + source_arn          = (known after apply)
+      + statement_id        = "AllowAPIGatewayInvoke"
+      + statement_id_prefix = (known after apply)
+    }
 
 ```text
 
 ```
 
 - STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
+- STEP 4 の `cloudfront_distribution_id`："E16BS80I9EZ2WW"
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
+x-amzn-errortype: UnauthorizedException
+x-cache: Error from cloudfront
+via: 1.1 1323e7137b11103a6b6b16b9fd37de72.cloudfront.net (CloudFront)
+x-amz-cf-pop: SIN3-P2
+x-amz-cf-id: a4bE3mYzWa-7I7698PpkI8vThrfDBrosTv-6C798VETkKqH83x9z_g==
 
+{"message":"Unauthorized"}
 ```text
 
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：ログイン前に API を呼び出すと `UnauthorizedException` と `{"message":"Unauthorized"}` が返った。未ログインのリクエストは拒否された
+
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：１つ目のブラウザでこんにちはを入れると、以下の回答を得る（こんにちは！今日はどのようなことをお手伝いできますか？質問があれば何でも聞いてくださいね。楽しい一日をお過ごしください！）、そこで別のブラウザを開き、再度こんにちは入れると、以下の回答（こんにちは！今日はどのようなお手伝いが必要ですか？何か質問や話したいことがありましたら、どうぞお気軽にお話しください。😊
+
+例えば、今日の天気について話したい、おすすめの本を探している、料理のレシピが知りたいなど、何でも結構です。あなたのニーズに合わせてお手伝いします！）
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
 - AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- 気づき・疑問：別々のブラウザから同じ「こんにちは」を送ったが、回答の表現や長さが異なった。同じ質問でも回答が毎回同じとは限らないと気づいた。なぜ異なるのか、ブラウザごとの会話履歴も影響するのか疑問に思った。ログのモデル名やトークン数も見ながら、同じ質問を複数回試して比べるとわかるのかもしれない
 
 ### 実装 の記録
 
